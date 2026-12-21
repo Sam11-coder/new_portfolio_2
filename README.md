@@ -30,15 +30,16 @@ Most changes are just editing a data file. No component code needed.
 
 | What                                  | Where                        |
 |---------------------------------------|------------------------------|
-| Projects (text, links, diagrams)      | `src/data/projects.js`       |
+| Projects (text, links, steps)         | `src/data/projects.js`       |
+| Architecture diagrams on project pages | `src/data/diagrams.js`      |
 | Skills                                | `src/data/skills.js`         |
-| Email, GitHub, LinkedIn, resume path  | `src/data/site.js`           |
-| About me tabs and numbers             | `src/components/About.jsx`   |
-| Hero text and the terminal            | `src/components/Hero.jsx`    |
+| Email, GitHub, LinkedIn, resume, photo | `src/data/site.js`          |
+| About text and timeline               | `src/components/About.jsx`   |
+| Hero text                             | `src/components/Hero.jsx`    |
 | Resume PDF                            | `public/Ahmad_Sameer_Ahmadi_Resume.pdf` |
-| Project screenshots                   | `public/screenshots/` (then add `images` to the project) |
+| Project screenshots                   | `public/screenshots/` (then add `images` or `cover` to the project) |
 
-The comment at the top of `projects.js` explains every field a project can have.
+The comments at the top of `projects.js` and `diagrams.js` explain every field.
 
 When you add or rename a project, also add its URL to `public/sitemap.xml` so search engines find it.
 
@@ -47,18 +48,16 @@ The link preview image (what LinkedIn, Discord and Slack show) is `public/og-ima
 ## Colours
 
 All colours live in `src/index.css`. Each `--color-*` value becomes a Tailwind class, so
-`--color-heading` gives you `text-heading`, `--color-card` gives you `bg-card`, and so on.
-Dark mode is the default; `:root.light` holds the light mode values.
+`--color-heading` gives you `text-heading`, `--color-surface` gives you `bg-surface`, and so on.
+There is one light theme and one accent colour (the blue).
 
 ## Folder layout
 
 ```
 src/
   pages/        Home and the project detail page
-  components/   Sections (Hero, About, Skills, Projects, Contact) and small shared pieces
-  data/         Everything you'd want to edit: projects, skills, personal details
-  context/      Light and dark theme
-  hooks/        useReveal (fade in sections on scroll)
-  lib/          Small helpers
+  components/   Sections (Hero, Projects, Skills, About, Contact) and small shared pieces
+  data/         Everything you'd want to edit: projects, diagrams, skills, personal details
+  lib/          Works out where diagram boxes and arrows go
 public/         Files served as is (resume, logo, screenshots)
 ```

@@ -1,158 +1,92 @@
 @import "tailwindcss";
 
 /*
-  Theme
-  Every --color-* below becomes a Tailwind class:
-    --color-heading  ->  text-heading, bg-heading, border-heading ...
-    --color-card     ->  bg-card
-    --color-line     ->  border-line
-  Dark is the default. :root.light (further down) swaps the values for light mode.
-  "static" makes sure all of them are always output, since some plain CSS below uses them too.
+  Every colour on the site comes from here. Each --color-* becomes a Tailwind class:
+    --color-heading -> text-heading, bg-heading, fill-heading ...
+    --color-surface -> bg-surface
+    --color-line    -> border-line
+  "static" outputs all of them, since a few rules below use them as plain CSS variables.
 */
 @theme static {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Figtree', ui-sans-serif, system-ui, sans-serif;
 
-  --color-page: #09090b;
-  --color-nav: rgba(9, 9, 11, 0.85);
-  --color-surface: #18181b;
-  --color-card: rgba(24, 24, 27, 0.5);
-  --color-line: #27272a;
-  --color-line-strong: #3f3f46;
-  --color-heading: #fafafa;
-  --color-body: #a1a1aa;
-  --color-muted: #8b8b94;
-  --color-accent: #34d399;
-  --color-on-accent: #09090b;
-  --color-outline: rgba(255, 255, 255, 0.15);
-  --color-outline-hover: rgba(255, 255, 255, 0.5);
-
-  --animate-fade-in-up: fade-in-up 0.4s ease-out both;
-  --animate-pulse-dot: pulse-dot 2s ease-in-out infinite;
-  --animate-blink: blink 1.1s steps(1) infinite;
-
-  @keyframes fade-in-up {
-    from { opacity: 0; transform: translateY(12px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  @keyframes pulse-dot {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.6; transform: scale(1.3); }
-  }
-  @keyframes blink {
-    0%, 49% { opacity: 1; }
-    50%, 100% { opacity: 0; }
-  }
-}
-
-/* Light mode. Muted grey and green are darker than you might expect so small text passes
-   the 4.5:1 contrast check. */
-:root.light {
-  --color-page: #fafaf9;
-  --color-nav: rgba(250, 250, 249, 0.85);
-  --color-surface: #f0efeb;
+  --color-page: #ffffff;
+  --color-nav: rgba(255, 255, 255, 0.9);
+  --color-surface: #f5f5f2;      /* light grey sections */
+  --color-tint: #ecece8;         /* behind project diagrams and screenshots */
   --color-card: #ffffff;
-  --color-line: #e7e5e4;
-  --color-line-strong: #d6d3d1;
-  --color-heading: #0c0a09;
-  --color-body: #57534e;
-  --color-muted: #6f6964;
-  --color-accent: #047857;
+  --color-line: #e2e2dd;
+  --color-line-strong: #c9c9c3;
+  --color-heading: #121212;
+  --color-body: #44474d;
+  --color-muted: #5f6268;
+  --color-accent: #1f4ad1;
   --color-on-accent: #ffffff;
-  --color-outline: rgba(0, 0, 0, 0.15);
-  --color-outline-hover: rgba(0, 0, 0, 0.5);
+
+  /* Hover shade for blue buttons, mixed from the accent so there's still one blue to change */
+  --color-accent-dark: color-mix(in srgb, var(--color-accent) 85%, black);
+
+  /* The only shadow on the site: project cards on hover */
+  --shadow-soft: 0 14px 34px -14px rgb(18 18 18 / 0.2);
 }
 
 html {
-  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
   background-color: var(--color-page);
   color: var(--color-body);
-  transition: background-color 0.2s ease, color 0.2s ease;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 ::selection {
   background: var(--color-accent);
-  color: var(--color-page);
+  color: var(--color-on-accent);
 }
 
-a, button {
-  -webkit-tap-highlight-color: transparent;
-}
-
-a:focus-visible, button:focus-visible {
+:focus-visible {
   outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-  border-radius: 6px;
+  outline-offset: 3px;
 }
 
-::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--color-line); border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: var(--color-line-strong); }
-
-/* Scroll reveal: useReveal() adds .is-visible when an element scrolls into view */
-.reveal {
-  opacity: 0;
-  transform: translateY(18px);
-  transition-property: opacity, transform;
-  transition-duration: 0.6s;
-  transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.reveal.is-visible {
-  opacity: 1;
-  transform: none;
+/* The skip link and <main> receive focus from the skip link. Main doesn't need a ring. */
+main:focus {
+  outline: none;
 }
 
-/* Children of a .stagger grid reveal one after another */
-.stagger > :nth-child(2) { transition-delay: 70ms; }
-.stagger > :nth-child(3) { transition-delay: 140ms; }
-.stagger > :nth-child(4) { transition-delay: 210ms; }
-.stagger > :nth-child(5) { transition-delay: 280ms; }
-.stagger > :nth-child(6) { transition-delay: 350ms; }
-
-/* Dot grid background that fades out at the edges (hero and contact box) */
-.hero-dots {
-  background-image: radial-gradient(color-mix(in srgb, var(--color-muted) 45%, transparent) 1px, transparent 1px);
-  background-size: 22px 22px;
-  mask-image: radial-gradient(ellipse 75% 70% at 60% 35%, black 10%, transparent 75%);
-  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 60% 35%, black 10%, transparent 75%);
-  opacity: 0.5;
-}
-
-/* Soft green glow */
-.hero-glow {
-  background: radial-gradient(circle, color-mix(in srgb, var(--color-accent) 22%, transparent) 0%, transparent 65%);
-  filter: blur(20px);
-}
-
-/* Glow that follows the mouse on project cards. ProjectCard sets --mx and --my. */
-.spotlight::before {
-  content: '';
+/*
+  Makes a whole card or row clickable without nesting links: the title link's ::after
+  stretches over the card (the card needs position: relative). Other links in the card
+  sit above it with relative z-10, so they still work on their own.
+*/
+.card-link::after {
+  content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--color-accent) 10%, transparent), transparent 45%);
 }
-.spotlight:hover::before {
-  opacity: 1;
+.card-link:focus-visible {
+  outline: none;
+}
+.card-link:focus-visible::after {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
 }
 
-/* People who ask their system for less motion get no animations at all */
+/* Visitors who ask their system for less motion get no transitions at all */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation: none !important;
-    transition: none !important;
-    scroll-behavior: auto !important;
-  }
-  .reveal {
-    opacity: 1;
-    transform: none;
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }

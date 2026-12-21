@@ -8,7 +8,7 @@ export default function App() {
       <Route path="/" element={<Home />} />
       <Route path="/project/:slug" element={<ProjectDetail />} />
       {/* The old category pages (/projects/solo etc.) are gone. Send those links to the projects section. */}
-      <Route path="/projects/*" element={<Navigate to={{ pathname: '/', hash: '#projects' }} replace />} />
+      <Route path="/projects/*" element={<Navigate to={{ pathname: '/', hash: '#work' }} replace />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )

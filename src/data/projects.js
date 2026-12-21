@@ -1,14 +1,18 @@
 // All projects live in one list.
 //
 // featured: true    shows the project as a big card at the top of the home page
-// team              who built it: 'Solo', 'Duo', 'Team of 4', 'Team', 'Coursework'
+// team              who built it: 'Solo', 'Partner', 'Team' or 'Coursework'
 // myPart            for team projects, what I did myself
-// results           big numbers shown at the top of the project page
-// flow              steps for the "How it works" diagram
+// results           numbers shown on the card (the first one) and on the project page
+// flow              short steps, drawn as a numbered flow on cards that have no picture
 // privateRepo       short note shown when the code can't be public
 // status            shown when a project is still in progress
-// images            screenshots: [{ src: '/screenshots/file.png', alt: 'what it shows' }]
+// cover             picture for the home page card, when it should differ from the screenshots
+// images            screenshots on the project page: [{ src: '/screenshots/file.jpg', alt: 'what it shows' }]
 //                   put the files in public/screenshots/
+// imagesTitle       heading over the images, if not "Screenshots" (e.g. for photos)
+//
+// Architecture diagrams for the project pages live in diagrams.js.
 
 export const projects = [
   // ---------------------------------------------------------------
@@ -21,6 +25,24 @@ export const projects = [
       'A dashboard for a real client that pulls live project data from Asana and uses AI to write short summaries for managers.',
     tags: ['React', 'Asana API', 'AI', 'Cypress'],
     privateRepo: 'Client project, so the code is private',
+    cover: {
+      src: '/screenshots/ziphq-cover.jpg',
+      alt: 'The ZipHQ dashboard: open tickets, tickets past their SLA, and charts of hours by work area and by person.',
+    },
+    images: [
+      {
+        src: '/screenshots/ziphq-dashboard.jpg',
+        alt: 'Main dashboard: filters on the left, tickets past their SLA in the middle, hours by work area and rework hours by person on the right.',
+      },
+      {
+        src: '/screenshots/ziphq-ai-summary.jpg',
+        alt: 'The AI summary for one overdue ticket, opened from its View Summary button.',
+      },
+      {
+        src: '/screenshots/ziphq-effort-compliance.jpg',
+        alt: 'Effort compliance view: how many tasks stayed within their time estimate, and the ones that went far over.',
+      },
+    ],
     whyBuilt:
       "ZipHQ's managers were checking on projects by hand. We wanted them to open one page, see how each team was doing, and get a short summary they could read in a minute.",
     flow: ['Projects in Asana', 'Backend pulls the data', 'AI writes a summary', 'Dashboard in React'],
@@ -42,7 +64,7 @@ export const projects = [
   {
     slug: 'aws-automated-incident-response',
     title: 'AWS Automated Incident Response',
-    team: 'Duo',
+    team: 'Partner',
     featured: true,
     summary:
       'A small AWS setup that baits attackers with a honeypot, spots them with GuardDuty, and blocks their IP on its own.',
@@ -129,7 +151,7 @@ export const projects = [
   {
     slug: 'video-streaming-microservices',
     title: 'Video Streaming Microservices',
-    team: 'Team of 4',
+    team: 'Team',
     summary:
       'A video upload and streaming site split into five Docker containers, with logins, a private network and automated tests.',
     tags: ['Docker', 'Microservices', 'Node.js', 'Flask'],
@@ -162,7 +184,7 @@ export const projects = [
   {
     slug: 'erp-architecture',
     title: 'ERP System Across Multiple Servers',
-    team: 'Duo',
+    team: 'Partner',
     summary:
       'A business (ERP) system spread over several virtual servers, with an OPNsense firewall deciding which server can talk to which.',
     tags: ['Networking', 'Firewall', 'Virtualization'],
@@ -192,6 +214,13 @@ export const projects = [
     summary:
       'A server at home that runs this portfolio and my store app in Docker. It is online through Cloudflare Tunnels with no open ports.',
     tags: ['Self-hosting', 'Docker', 'Cloudflare'],
+    imagesTitle: 'Photo',
+    images: [
+      {
+        src: '/screenshots/home-server.jpg',
+        alt: 'Inside the server case: Gigabyte motherboard, liquid CPU cooler, Radeon graphics card and white case fans.',
+      },
+    ],
     whyBuilt:
       'Reading about servers only gets you so far. I wanted something real that I have to keep running, update, and fix when it breaks.',
     flow: ['Visitor', 'Cloudflare', 'Tunnel to my server', 'Docker container'],

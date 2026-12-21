@@ -6,7 +6,6 @@ export const site = {
   linkedin: 'https://www.linkedin.com/in/sameer-ahmadi-854749253/',
   resume: '/Ahmad_Sameer_Ahmadi_Resume.pdf',
   location: 'New Westminster, BC',
-  // Put a square photo in public/ (e.g. public/me.jpg) and set this to '/me.jpg'.
-  // While it's null, the About card shows your initials instead.
+  // Shown in the About section. To swap it, put the new file in public/ and change this path.
   photo: '/me.jpg',
 }
