@@ -28,3 +28,9 @@ export const skillGroups = [
     skills: ['Kubernetes', 'Redpanda (Kafka)', 'Local AI with Ollama'],
   },
 ]
+
+// Shown as one full-width line under the skill groups
+export const certifications = [
+  'Google IT Support Foundations, NPower Canada (2023)',
+  'CompTIA A+ and Security+ (in progress)',
+]
