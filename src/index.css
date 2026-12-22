@@ -6,6 +6,7 @@
     --color-surface -> bg-surface
     --color-line    -> border-line
   "static" outputs all of them, since a few rules below use them as plain CSS variables.
+  These are the light theme. Dark mode swaps the same names further down (:root.dark).
 */
 @theme static {
   --font-sans: 'Figtree', ui-sans-serif, system-ui, sans-serif;
@@ -24,14 +25,40 @@
   --color-on-accent: #ffffff;
 
   /* Hover shade for blue buttons, mixed from the accent so there's still one blue to change */
-  --color-accent-dark: color-mix(in srgb, var(--color-accent) 85%, black);
+  --color-accent-hover: color-mix(in srgb, var(--color-accent) 85%, black);
 
   /* The only shadow on the site: project cards on hover */
   --shadow-soft: 0 14px 34px -14px rgb(18 18 18 / 0.2);
 }
 
+/*
+  Dark mode: the same colour names with dark values. index.html adds the "dark" class before the
+  page draws (from the saved choice, or the system setting), and the nav button switches it.
+  Warm greys to match the light theme, and a lighter blue so blue text stays readable.
+*/
+:root.dark {
+  --color-page: #121211;
+  --color-nav: rgba(18, 18, 17, 0.88);
+  --color-surface: #1a1a19;
+  --color-tint: #1f1f1d;
+  --color-card: #262624;
+  --color-line: #2e2e2b;
+  --color-line-strong: #4a4a46;
+  --color-heading: #f2f2ee;
+  --color-body: #c8c8c2;
+  --color-muted: #a09f99;
+  --color-accent: #8aa6ff;
+  --color-on-accent: #121211;
+  --color-accent-hover: color-mix(in srgb, var(--color-accent) 85%, white);
+  --shadow-soft: 0 14px 34px -14px rgb(0 0 0 / 0.7);
+}
+
 html {
+  color-scheme: light;
   -webkit-text-size-adjust: 100%;
+}
+html.dark {
+  color-scheme: dark;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -89,4 +116,9 @@ main:focus {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+
+/* Keep the page behind the photo viewer from scrolling while it is open */
+html:has(dialog[open]) {
+  overflow: hidden;
 }

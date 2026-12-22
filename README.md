@@ -49,7 +49,9 @@ The link preview image (what LinkedIn, Discord and Slack show) is `public/og-ima
 
 All colours live in `src/index.css`. Each `--color-*` value becomes a Tailwind class, so
 `--color-heading` gives you `text-heading`, `--color-surface` gives you `bg-surface`, and so on.
-There is one light theme and one accent colour (the blue).
+Light is the default palette; `:root.dark` holds the dark mode values for the same names, so
+every colour has one light and one dark value side by side. On a first visit the site follows the
+system setting, and the sun/moon button in the nav switches it (the choice is remembered).
 
 ## Folder layout
 

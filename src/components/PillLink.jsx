@@ -1,5 +1,5 @@
 const variants = {
-  solid: 'bg-accent text-on-accent hover:bg-accent-dark',
+  solid: 'bg-accent text-on-accent hover:bg-accent-hover',
   dark: 'bg-heading text-page hover:bg-accent',
   outline: 'border border-line-strong text-heading hover:border-heading',
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { site } from '../data/site'
+import ThemeToggle from './ThemeToggle'
 
 const sections = [
   { hash: '#work', label: 'Work' },
@@ -50,33 +51,37 @@ export default function Nav() {
           {site.name}
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-8 text-[15px] md:flex">
-          {sections.map((s) => (
-            <Link key={s.hash} to={{ pathname: '/', hash: s.hash }} className={linkClass}>
-              {s.label}
-            </Link>
-          ))}
-          <a href={site.resume} target="_blank" rel="noopener noreferrer" className={linkClass}>
-            Resume
-          </a>
-          <a
-            href={`mailto:${site.email}`}
-            className="inline-flex h-10 items-center rounded-full bg-heading px-5 font-semibold text-page transition-colors hover:bg-accent"
-          >
-            Email me
-          </a>
-        </nav>
+        <div className="flex items-center gap-3 md:gap-6">
+          <nav aria-label="Main" className="hidden items-center gap-8 text-[15px] md:flex">
+            {sections.map((s) => (
+              <Link key={s.hash} to={{ pathname: '/', hash: s.hash }} className={linkClass}>
+                {s.label}
+              </Link>
+            ))}
+            <a href={site.resume} target="_blank" rel="noopener noreferrer" className={linkClass}>
+              Resume
+            </a>
+            <a
+              href={`mailto:${site.email}`}
+              className="inline-flex h-10 items-center rounded-full bg-heading px-5 font-semibold text-page transition-colors hover:bg-accent"
+            >
+              Email me
+            </a>
+          </nav>
 
-        <button
-          ref={button}
-          type="button"
-          onClick={() => setOpen((o) => !o)}
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          className="inline-flex h-10 cursor-pointer items-center rounded-full border border-line-strong px-4.5 text-[15px] font-semibold text-heading transition-colors hover:border-heading md:hidden"
-        >
-          {open ? 'Close' : 'Menu'}
-        </button>
+          <ThemeToggle />
+
+          <button
+            ref={button}
+            type="button"
+            onClick={() => setOpen((o) => !o)}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            className="inline-flex h-10 cursor-pointer items-center rounded-full border border-line-strong px-4.5 text-[15px] font-semibold text-heading transition-colors hover:border-heading md:hidden"
+          >
+            {open ? 'Close' : 'Menu'}
+          </button>
+        </div>
       </div>
 
       {open && (

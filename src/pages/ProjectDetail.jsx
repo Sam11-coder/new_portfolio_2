@@ -1,5 +1,5 @@
-import { useEffect } from 'react'
-import { useParams, Link } from 'react-router-dom'
+import { useCallback, useEffect } from 'react'
+import { useParams, Link, useLocation, useNavigate } from 'react-router-dom'
 import { projects } from '../data/projects'
 import { diagrams } from '../data/diagrams'
 import Nav from '../components/Nav'
@@ -8,6 +8,7 @@ import Container from '../components/Container'
 import PillLink from '../components/PillLink'
 import ArchitectureDiagram from '../components/ArchitectureDiagram'
 import DotList from '../components/DotList'
+import ImageViewer from '../components/ImageViewer'
 import { TagList } from '../components/ProjectMeta'
 
 function Section({ title, children }) {
@@ -69,6 +70,17 @@ export default function ProjectDetail() {
   const { slug } = useParams()
   const index = projects.findIndex((p) => p.slug === slug)
   const project = projects[index]
+  const location = useLocation()
+  const navigate = useNavigate()
+
+  // The open picture is kept in the browser history, so the phone's back button closes the
+  // viewer instead of leaving the page. Moving between pictures replaces that entry.
+  const openPhoto = location.state?.photo ?? null
+  const showPhoto = useCallback(
+    (i) => navigate(location.pathname, { state: { photo: i }, replace: openPhoto != null }),
+    [navigate, location.pathname, openPhoto],
+  )
+  const closePhoto = useCallback(() => navigate(-1), [navigate])
 
   useEffect(() => {
     document.title = `${project ? project.title : 'Project not found'} | Sameer Ahmadi`
@@ -178,19 +190,26 @@ export default function ProjectDetail() {
           {project.images?.length > 0 && (
             <Section title={project.imagesTitle ?? 'Screenshots'}>
               <div className="space-y-8">
-                {project.images.map((img) => (
-                  <a
+                {project.images.map((img, i) => (
+                  <button
                     key={img.src}
-                    href={img.src}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block overflow-hidden rounded-2xl border border-line transition-colors hover:border-line-strong"
+                    type="button"
+                    onClick={() => showPhoto(i)}
+                    aria-haspopup="dialog"
+                    className="block w-full cursor-zoom-in overflow-hidden rounded-2xl border border-line transition-colors hover:border-line-strong"
                   >
                     <img src={img.src} alt={img.alt} loading="lazy" className="block h-auto w-full" />
-                    <span className="sr-only"> (opens full size in a new tab)</span>
-                  </a>
+                    <span className="sr-only"> (view larger)</span>
+                  </button>
                 ))}
               </div>
+              <ImageViewer
+                images={project.images}
+                title={project.imagesTitle ?? 'Screenshots'}
+                index={openPhoto}
+                onShow={showPhoto}
+                onClose={closePhoto}
+              />
             </Section>
           )}
 
