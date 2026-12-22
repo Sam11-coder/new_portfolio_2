@@ -73,14 +73,14 @@ export const projects = [
     results: [{ value: 'Minutes to seconds', label: 'time to block an attacker, with no one at the keyboard' }],
     whyBuilt:
       "Normally someone has to see the alert, look up the IP and block it by hand. That takes time, and attackers don't wait. I wanted to see if I could take the person out of that loop.",
-    flow: ['Attacker scans the honeypot', 'GuardDuty flags it', 'Python script grabs the IP', 'Firewall blocks it'],
+    flow: ['Attacker scans the honeypot', 'GuardDuty flags it', 'Lambda grabs the IP', 'Network ACL blocks it'],
     howItWorks: [
       'Honeypot: an EC2 server left open on purpose, so attackers find it first.',
       'AWS GuardDuty watches for scans and break-in attempts.',
-      'When GuardDuty finds something, a Python script pulls the attacker\'s IP out of the alert.',
-      'The script adds that IP to the firewall rules so it gets blocked.',
+      'When GuardDuty raises a finding, an EventBridge rule catches it and starts a Lambda function written in Python.',
+      'The Lambda pulls the attacker\'s IP out of the finding and adds a DENY rule for it to the Network ACL, so the IP gets blocked.',
     ],
-    techStack: ['AWS EC2', 'AWS GuardDuty', 'Python', 'Security Groups'],
+    techStack: ['AWS EC2', 'AWS GuardDuty', 'Amazon EventBridge', 'AWS Lambda', 'Python', 'Network ACLs'],
     decisions: [
       "Used a honeypot so attackers hit a server that doesn't matter instead of the real one.",
       'Made the whole thing automatic, from alert to block, so it works even when nobody is watching.',
@@ -101,15 +101,16 @@ export const projects = [
     status: 'In progress: backend works, the scraper and AI are next',
     whyBuilt:
       'Job hunting means reading the same kind of posting over and over. I already have a gaming PC with a decent GPU, so I figured I could run an AI model on it and let it do the first read for me.',
-    flow: ['Job posts come in', 'Receiver checks them', 'Storage saves to MySQL', 'Worker keeps stats in Redis'],
+    flow: ['Receiver checks each post', 'Kafka queues it', 'Storage saves it to MySQL', 'Worker keeps stats in Redis'],
     howItWorks: [
-      'Receiver: the front door. It checks every event against an OpenAPI spec and passes it on.',
+      'Receiver: the front door. It checks every event against an OpenAPI spec and puts it on a Kafka queue.',
+      'Kafka: the queue between the services. Storage and Processing each read the events from it.',
       'Storage: the only service allowed to touch MySQL, so each service owns its own data.',
       'Processing: a worker that keeps running stats, like the average match score, and stores them in Redis.',
       'It all runs with Docker Compose, and I load test it with JMeter to see how it handles a big batch of posts at once.',
-      'Coming next: a scraper, the Qwen 2.5 model running in Ollama on my own GPU, and a message queue with Redpanda.',
+      'Coming next: a scraper, and the Qwen 2.5 model running in Ollama on my own GPU.',
     ],
-    techStack: ['Python', 'Connexion', 'OpenAPI', 'MySQL', 'Redis', 'Docker Compose', 'JMeter', 'Ollama'],
+    techStack: ['Python', 'Connexion', 'OpenAPI', 'Kafka', 'MySQL', 'Redis', 'Docker Compose', 'JMeter', 'Ollama'],
     decisions: [
       'Split it into small services so I can change or restart one without touching the rest.',
       'Only the storage service can talk to the database. That keeps the other services simple.',
@@ -163,11 +164,12 @@ export const projects = [
     ],
     whyBuilt:
       'This was our Docker project for ACIT 3495. We wanted it to look like a real app, not a hello world, and to do it properly: small images, nothing running as root, and no passwords in the code.',
-    flow: ['Browser', 'Upload and stream apps', 'Auth service checks the login', 'File service and MySQL'],
+    flow: ['Browser', 'Upload and stream apps', 'Auth service checks the login', 'File service talks to MySQL'],
     howItWorks: [
       'Two web apps face the user: one to upload videos and one to watch them.',
       'The login service, file service and database sit on a private network with no open ports.',
       "Every upload and stream checks the user's login token first.",
+      'After that check, the apps call the file service (fs-service), the only service that talks to MySQL.',
       'Videos stream in chunks, so you can skip ahead without loading the whole file.',
       'Named volumes keep the videos and database safe even if a container gets deleted.',
     ],
@@ -254,9 +256,9 @@ export const projects = [
     howItWorks: [
       'Inventory: add, view, update and remove products.',
       'Purchases: checks stock, takes the order and updates everything.',
-      'Data: products and past sales are saved so nothing is lost on restart.',
+      'Data: products and past sales are saved in a SQLite database, so nothing is lost on restart.',
     ],
-    techStack: ['Python'],
+    techStack: ['Python', 'SQLite'],
     decisions: [
       'Gave each real thing in the store (product, order, inventory) its own class.',
       'Kept the code small and readable on purpose, so it is easy to add features like logins.',

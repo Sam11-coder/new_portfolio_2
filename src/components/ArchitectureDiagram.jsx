@@ -70,9 +70,9 @@ function DiagramSvg({ diagram, mode, className }) {
             className="stroke-muted"
           />
           <text
-            x={g.labelAlign === 'right' ? g.right - 12 : g.left + 12}
+            x={{ left: g.left + 12, center: (g.left + g.right) / 2, right: g.right - 12 }[g.labelAlign]}
             y={g.top + 18}
-            textAnchor={g.labelAlign === 'right' ? 'end' : 'start'}
+            textAnchor={{ left: 'start', center: 'middle', right: 'end' }[g.labelAlign]}
             dominantBaseline="central"
             fontSize="14"
             fontWeight="500"

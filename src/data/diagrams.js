@@ -8,6 +8,7 @@
 //          ('vh' is "up or down, then across").
 // groups   a dashed box around boxes that really belong together (a network, a Docker host...).
 //          label can differ per layout: { wide: '...', narrow: '...' }
+//          labelAlign: 'left' (default), 'center' or 'right', to keep the label clear of arrows
 // wide     [column, row] of each box on desktop, read left to right. Halves are fine (0.5).
 // narrow   [column, row] on phones, read top to bottom. Two columns at most.
 // caption  one line under the diagram saying what the blue box is
@@ -15,32 +16,36 @@
 export const diagrams = {
   'aws-automated-incident-response': {
     title: 'AWS Automated Incident Response',
-    desc: "An attacker scans the EC2 honeypot, GuardDuty flags it, and a Python script pulls the attacker's IP from the alert and adds it to a security group rule that blocks it.",
+    desc: "An attacker scans the EC2 honeypot and GuardDuty raises a finding. An EventBridge rule catches it and starts a Python Lambda function, which adds a DENY rule for the attacker's IP to the Network ACL.",
     caption: 'Blue marks the step that blocks the attacker.',
     nodes: [
       { id: 'attacker', name: 'Attacker', sub: ['Scans the server'] },
       { id: 'honeypot', name: 'EC2 honeypot', sub: ['Left open', 'on purpose'] },
-      { id: 'guardduty', name: 'GuardDuty', sub: ['Flags the scan'] },
-      { id: 'script', name: 'Python script', sub: ['Pulls the IP from', 'the alert'] },
-      { id: 'firewall', name: 'Security group', sub: ['Firewall rule', 'blocks the IP'], key: true },
+      { id: 'guardduty', name: 'GuardDuty', sub: ['Raises a finding'] },
+      { id: 'eventbridge', name: 'EventBridge', sub: ['A rule catches', 'the finding'] },
+      { id: 'lambda', name: 'Lambda (Python)', sub: ['Pulls the IP from', 'the finding'] },
+      { id: 'nacl', name: 'Network ACL', sub: ['DENY rule', 'blocks the IP'], key: true },
     ],
     arrows: [
       { from: 'attacker', to: 'honeypot' },
       { from: 'honeypot', to: 'guardduty' },
-      { from: 'guardduty', to: 'script' },
-      { from: 'script', to: 'firewall' },
+      { from: 'guardduty', to: 'eventbridge' },
+      { from: 'eventbridge', to: 'lambda' },
+      { from: 'lambda', to: 'nacl' },
     ],
-    wide: { attacker: [0, 0], honeypot: [1, 0], guardduty: [2, 0], script: [3, 0], firewall: [3, 1] },
-    narrow: { attacker: [0, 0], honeypot: [0, 1], guardduty: [0, 2], script: [0, 3], firewall: [0, 4] },
+    // Desktop: along the top, then down and back under GuardDuty. Phones: one column.
+    wide: { attacker: [0, 0], honeypot: [1, 0], guardduty: [2, 0], eventbridge: [3, 0], lambda: [3, 1], nacl: [2, 1] },
+    narrow: { attacker: [0, 0], honeypot: [0, 1], guardduty: [0, 2], eventbridge: [0, 3], lambda: [0, 4], nacl: [0, 5] },
   },
 
   'ai-job-aggregator': {
     title: 'AI Job Aggregator, the parts that work today',
-    desc: 'Job posts come in as events to the Receiver, which checks them against the OpenAPI spec and passes them to Storage, the only service that writes to MySQL; Processing keeps running stats in Redis, and it all runs with Docker Compose.',
+    desc: 'Job posts come in as events to the Receiver, which checks them against the OpenAPI spec and puts them on a Kafka queue. Storage reads them from Kafka and is the only service that writes to MySQL; Processing reads them too and keeps running stats in Redis. It all runs with Docker Compose.',
     caption: 'Blue marks Storage, the only service allowed to touch the database.',
     nodes: [
       { id: 'posts', name: 'Job posts', sub: ['Come in as events'] },
       { id: 'receiver', name: 'Receiver', sub: ['Checks each event', 'against OpenAPI'] },
+      { id: 'kafka', name: 'Kafka', sub: ['Queue that holds', 'the events'] },
       { id: 'storage', name: 'Storage', sub: ['Only service that', 'touches MySQL'], key: true },
       { id: 'mysql', name: 'MySQL', sub: ['Saves the job posts'] },
       { id: 'processing', name: 'Processing', sub: ['Worker that keeps', 'running stats'] },
@@ -48,15 +53,16 @@ export const diagrams = {
     ],
     arrows: [
       { from: 'posts', to: 'receiver' },
-      { from: 'receiver', to: 'storage' },
+      { from: 'receiver', to: 'kafka' },
+      { from: 'kafka', to: 'storage' },
+      { from: 'kafka', to: 'processing' },
       { from: 'storage', to: 'mysql' },
-      { from: 'storage', to: 'processing' },
       { from: 'processing', to: 'redis' },
     ],
-    // The arrow into the group comes in from the top on phones, so the label moves to the right there
-    groups: [{ label: 'Docker Compose', nodes: ['receiver', 'storage', 'mysql', 'processing', 'redis'], labelAlign: { narrow: 'right' } }],
-    wide: { posts: [0, 0], receiver: [1, 0], storage: [2, 0], processing: [3, 0], mysql: [2, 1], redis: [3, 1] },
-    narrow: { posts: [0, 0], receiver: [0, 1], storage: [0, 2], mysql: [1, 2], processing: [0, 3], redis: [1, 3] },
+    groups: [{ label: 'Docker Compose', nodes: ['receiver', 'kafka', 'storage', 'mysql', 'processing', 'redis'] }],
+    // Kafka sits below the Receiver and fans out to the two services that read from it
+    wide: { posts: [0, 0], receiver: [1, 0], kafka: [1, 1], storage: [2, 1], mysql: [3, 1], processing: [2, 2], redis: [3, 2] },
+    narrow: { posts: [0.5, 0], receiver: [0.5, 1], kafka: [0.5, 2], storage: [0, 3], processing: [1, 3], mysql: [0, 4], redis: [1, 4] },
   },
 
   'adapt-ai': {
@@ -85,7 +91,7 @@ export const diagrams = {
 
   'video-streaming-microservices': {
     title: 'Video Streaming Microservices',
-    desc: 'The browser uses the upload and stream apps, which check the login token with the auth service before reaching the file service and MySQL; those three sit on a private network with no open ports.',
+    desc: 'The browser uses the upload and stream apps. Each one checks the login token with the auth service, then calls fs-service, the only service that talks to MySQL. Auth, fs-service and MySQL sit on a private network with no open ports.',
     caption: 'Blue marks fs-service, the container I wrote the Dockerfile for.',
     nodes: [
       { id: 'browser', name: 'Browser', sub: ['Upload or watch'] },
@@ -95,18 +101,27 @@ export const diagrams = {
       { id: 'files', name: 'fs-service', sub: ['Stores the videos', 'My part: Dockerfile'], key: true },
       { id: 'mysql', name: 'MySQL', sub: ['On a named volume'] },
     ],
+    // Both apps call both services, so their arrows share one line in the gap between them.
+    // On phones the crossing arrows go down, across and down (vhv) through the gap above the network.
     arrows: [
       { from: 'browser', to: 'upload' },
       { from: 'browser', to: 'stream' },
       { from: 'upload', to: 'auth' },
-      { from: 'stream', to: 'auth' },
-      { from: 'auth', to: 'files' },
-      { from: 'auth', to: 'mysql' },
+      { from: 'upload', to: 'files', route: { narrow: 'vhv' } },
+      { from: 'stream', to: 'auth', route: { narrow: 'vhv' } },
+      { from: 'stream', to: 'files' },
+      { from: 'files', to: 'mysql' },
     ],
-    // The full label would cross the arrow into Auth on phones, so it's shorter there
-    groups: [{ label: { wide: 'Private network, no open ports', narrow: 'Private network' }, nodes: ['auth', 'files', 'mysql'] }],
-    wide: { browser: [0, 0.5], upload: [1, 0], stream: [1, 1], auth: [2, 0.5], files: [3, 0], mysql: [3, 1] },
-    narrow: { browser: [0.5, 0], upload: [0, 1], stream: [1, 1], auth: [0.5, 2], files: [0, 3], mysql: [1, 3] },
+    // On phones the arrows come in from the top at both sides, so the label sits between them
+    groups: [
+      {
+        label: { wide: 'Private network, no open ports', narrow: 'Private network' },
+        nodes: ['auth', 'files', 'mysql'],
+        labelAlign: { narrow: 'center' },
+      },
+    ],
+    wide: { browser: [0, 0.5], upload: [1, 0], stream: [1, 1], auth: [2, 0], files: [2, 1], mysql: [3, 1] },
+    narrow: { browser: [0.5, 0], upload: [0, 1], stream: [1, 1], auth: [0, 2], files: [1, 2], mysql: [1, 3] },
   },
 
   'erp-architecture': {
@@ -131,13 +146,13 @@ export const diagrams = {
 
   'python-store-application': {
     title: 'Python Store App',
-    desc: 'A customer picks a product, Purchases checks the stock in Inventory and takes the order, and the products and past sales are saved so nothing is lost on restart.',
+    desc: 'A customer picks a product, Purchases checks the stock in Inventory and takes the order, and the products and past sales are saved in a SQLite database so nothing is lost on restart.',
     caption: 'Blue marks the step where the app checks the stock.',
     nodes: [
       { id: 'customer', name: 'Customer', sub: ['Picks a product'] },
       { id: 'purchases', name: 'Purchases', sub: ['Checks the stock,', 'takes the order'], key: true },
       { id: 'inventory', name: 'Inventory', sub: ['Add, update or', 'remove products'] },
-      { id: 'data', name: 'Saved data', sub: ['Products and', 'past sales'] },
+      { id: 'data', name: 'SQLite', sub: ['Products and', 'past sales'] },
     ],
     arrows: [
       { from: 'customer', to: 'purchases' },
