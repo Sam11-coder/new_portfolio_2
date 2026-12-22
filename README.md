@@ -36,7 +36,7 @@ Most changes are just editing a data file. No component code needed.
 | Email, GitHub, LinkedIn, resume, photo | `src/data/site.js`          |
 | About text and timeline               | `src/components/About.jsx`   |
 | Hero text                             | `src/components/Hero.jsx`    |
-| Resume PDF                            | `public/Ahmad_Sameer_Ahmadi_Resume.pdf` |
+| Resume PDF                            | `public/Sameer_Ahmadi_Resume.pdf` |
 | Project screenshots                   | `public/screenshots/` (then add `images` or `cover` to the project) |
 
 The comments at the top of `projects.js` and `diagrams.js` explain every field.
