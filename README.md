@@ -44,6 +44,8 @@ The comments at the top of `projects.js` and `diagrams.js` explain every field.
 When you add or rename a project, also add its URL to `public/sitemap.xml` so search engines find it.
 
 The link preview image (what LinkedIn, Discord and Slack show) is `public/og-image.jpg`, 1200x630.
+When you replace it, bump the `?v=` number on the two `og-image.jpg` addresses in `index.html`,
+so those sites fetch the new picture instead of the one they remembered.
 
 ## Colours
 

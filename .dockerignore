@@ -3,3 +3,9 @@ dist
 .git
 CLAUDE.md
 .claude
+.env
+.env.*
+# Anything in public/ ends up on the live site, so keep local-only files out of the build
+public/server_pic.jpg
+portfolio-redesign-prompt*.md
+README.md

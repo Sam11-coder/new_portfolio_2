@@ -34,7 +34,7 @@ export default function About() {
             alt={`Photo of ${site.name}`}
             width="144"
             height="144"
-            className="h-36 w-36 rounded-2xl object-cover"
+            className="h-36 w-36 rounded-full object-cover"
           />
 
           <div className="max-w-[42rem]">
