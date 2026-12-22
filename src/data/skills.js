@@ -20,12 +20,12 @@ export const skillGroups = [
   },
   {
     heading: 'Apps and data',
-    skills: ['React', 'Node.js', 'Flask', 'MySQL', 'Redis', 'pandas', 'Tableau', 'JMeter'],
+    skills: ['React', 'Node.js', 'Flask', 'MySQL', 'Redis', 'Kafka', 'pandas', 'Tableau', 'JMeter'],
   },
   {
     heading: 'Learning now',
     learning: true,
-    skills: ['Kubernetes', 'Redpanda (Kafka)', 'Local AI with Ollama'],
+    skills: ['Kubernetes', 'Local AI with Ollama'],
   },
 ]
 

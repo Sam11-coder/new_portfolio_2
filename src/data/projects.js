@@ -11,6 +11,7 @@
 // images            screenshots on the project page: [{ src: '/screenshots/file.jpg', alt: 'what it shows' }]
 //                   put the files in public/screenshots/
 // imagesTitle       heading over the images, if not "Screenshots" (e.g. for photos)
+// decisionsTitle    heading over the decisions, if not "What I did"
 //
 // Architecture diagrams for the project pages live in diagrams.js.
 
@@ -20,6 +21,7 @@ export const projects = [
     slug: 'ziphq-performance-dashboard',
     title: 'ZipHQ Performance Dashboard',
     team: 'Team',
+    decisionsTitle: 'Key decisions',
     featured: true,
     summary:
       'A dashboard for a real client that pulls live project data from Asana and uses AI to write short summaries for managers.',
@@ -96,7 +98,7 @@ export const projects = [
     featured: true,
     summary:
       'My own job search tool, built as small services. The backend takes in job posts, saves them and keeps live stats. Next, a local AI model will score each post for me.',
-    tags: ['Microservices', 'Python', 'Docker', 'Redis'],
+    tags: ['Microservices', 'Python', 'Docker', 'Kafka', 'Redis'],
     privateRepo: 'Repo is private while I build it',
     status: 'In progress: backend works, the scraper and AI are next',
     whyBuilt:
@@ -193,14 +195,16 @@ export const projects = [
     github: 'https://github.com/nav-azizi/erp_project',
     whyBuilt:
       "Real companies don't run everything on one box. I wanted to see what it takes to set up a business system that keeps going if one server dies, and to lock down the traffic between servers.",
-    flow: ['Request comes in', 'OPNsense checks the rules', 'Goes to the right ERP server', 'Everything else is blocked'],
+    flow: ['Client sends a request', 'Nginx picks the least busy server', 'ERPNext saves to MySQL', 'Replica keeps a copy'],
     howItWorks: [
-      'The ERP is split across several VMs, so one server going down does not take everything with it.',
-      'OPNsense sits in the middle and controls all traffic between the servers.',
-      'Each server can only reach the services it actually needs.',
-      'Everything runs in VirtualBox.',
+      'Admin, HR and Sales clients reach the ERP through an Nginx load balancer.',
+      'The load balancer sends each request to whichever of the two ERPNext servers is least busy.',
+      'Both servers use one ERPNext backend, which saves everything to MySQL.',
+      "The database is copied to a second MySQL server, so there's always a backup.",
+      'OPNsense controls the traffic to the clients, the load balancer and MySQL.',
+      'It is all set up with Docker Compose and runs in VirtualBox.',
     ],
-    techStack: ['VirtualBox', 'OPNsense', 'Linux', 'Networking'],
+    techStack: ['VirtualBox', 'OPNsense', 'Nginx', 'ERPNext', 'MySQL replication', 'Docker Compose'],
     decisions: [
       'Put OPNsense in the middle so all the traffic rules live in one place.',
       'Spread the ERP across VMs to get closer to how a mid-size company would run it.',
@@ -236,6 +240,7 @@ export const projects = [
     decisions: [
       'Docker for every app, so I can rebuild or move one without breaking the rest.',
       'Cloudflare Tunnels instead of opening ports, which keeps my home network closed off.',
+      'Keep my configs in Git and use Bash scripts to automate updates.',
     ],
   },
 
@@ -245,23 +250,24 @@ export const projects = [
     title: 'Python Store App',
     team: 'Solo',
     summary:
-      'A store app in Python that keeps track of products, handles purchases and saves a record of every sale.',
-    tags: ['Python', 'OOP'],
+      "A Flask web app for running a small store: products, categories, customers and orders, with a stock check that rolls an order back if there isn't enough.",
+    tags: ['Python', 'Flask', 'SQLAlchemy', 'SQLite', 'Docker'],
     github: 'https://github.com/Sam11-coder/pyhton_store',
     liveDemo: 'https://store.sameerahmadi.com/',
-    status: 'In progress: adding logins with hashed passwords',
     whyBuilt:
       'I wanted to get really comfortable with object oriented programming, so I picked something with a lot of moving parts: products, stock and orders.',
-    flow: ['Customer picks a product', 'App checks the stock', 'Purchase is saved', 'Stock and history update'],
+    flow: ['Browser', 'Flask app checks the stock', 'SQLAlchemy', 'SQLite'],
     howItWorks: [
-      'Inventory: add, view, update and remove products.',
-      'Purchases: checks stock, takes the order and updates everything.',
-      'Data: products and past sales are saved in a SQLite database, so nothing is lost on restart.',
+      'A Flask web app, with Jinja2 templates for the pages.',
+      "It manages products, categories, customers and orders. Each customer's page shows their pending and completed orders.",
+      "Before an order is completed, the app checks the stock. If there isn't enough, it rolls the whole order back, so nothing is half saved.",
+      'SQLAlchemy models save everything to a SQLite database.',
+      'It runs with Docker Compose, and a seed script fills it with test data on the first run.',
     ],
-    techStack: ['Python', 'SQLite'],
+    techStack: ['Python', 'Flask', 'SQLAlchemy', 'SQLite', 'Jinja2', 'Docker Compose'],
     decisions: [
-      'Gave each real thing in the store (product, order, inventory) its own class.',
-      'Kept the code small and readable on purpose, so it is easy to add features like logins.',
+      'Gave each real thing in the store (product, category, customer, order) its own SQLAlchemy model.',
+      'Kept the code small and readable on purpose, so it is easy to add features.',
     ],
   },
 

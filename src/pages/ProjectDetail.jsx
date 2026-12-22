@@ -156,7 +156,7 @@ export default function ProjectDetail() {
             </Prose>
           </Section>
 
-          <Section title="What I did">
+          <Section title={project.decisionsTitle ?? 'What I did'}>
             <Prose>
               {project.myPart && <p className="mb-8 text-heading">{project.myPart}</p>}
               {/* On team projects, label the list so it doesn't read as if I made every call alone */}

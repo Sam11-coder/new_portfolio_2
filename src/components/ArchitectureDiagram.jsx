@@ -106,7 +106,7 @@ export default function ArchitectureDiagram({ diagram }) {
     <figure className="-mx-5 bg-tint px-5 py-8 sm:mx-0 sm:rounded-2xl sm:p-8">
       <DiagramSvg diagram={diagram} mode="wide" className="hidden lg:block" />
       <DiagramSvg diagram={diagram} mode="narrow" className="lg:hidden" />
-      {diagram.caption && <figcaption className="mt-6 text-center text-sm text-muted">{diagram.caption}</figcaption>}
+      {diagram.caption && <figcaption className="mt-6 text-center text-sm text-balance text-muted">{diagram.caption}</figcaption>}
     </figure>
   )
 }
