@@ -21,8 +21,13 @@ On the home server:
 
 ```bash
 git pull
-docker compose up -d --build   # builds the site and serves it on port 3001
+docker compose up -d --build   # builds the site and replaces the running container
 ```
+
+The container is called `portfolio` and joins the Docker network `tunnel_network`, where the
+`cloudflared` container sends visitors to `http://portfolio:80`. Port 3001 is only open to the
+server itself (`curl -I http://127.0.0.1:3001` to test). Don't rename the container or drop the
+network in `docker-compose.yml`, or the tunnel can't reach the site.
 
 ## Changing the content
 
